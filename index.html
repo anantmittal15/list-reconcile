@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Compare two lists of reference IDs in your browser, offline.">
+  <title>List Reconcile</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="reconcile.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to comparison</a>
+  <header class="site-header">
+    <div class="page-width site-header-inner">
+      <div class="wordmark">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
+        List Reconcile
+      </div>
+      <div class="header-tools">
+        <a class="help-link" href="#matching">How matching works</a>
+        <span class="offline-status">Runs offline</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="page-width" tabindex="-1">
+    <header class="intro">
+      <h1>Compare two lists</h1>
+      <p>See which invoice, shipment, or other reference IDs appear in one list, in both, or more than once.</p>
+    </header>
+
+    <noscript><p class="notice">Enable JavaScript in your browser to compare lists.</p></noscript>
+
+    <form id="comparison-form" autocomplete="off">
+      <div class="input-tools">
+        <p id="input-hint">Paste one reference ID per line.</p>
+        <button type="button" class="button button-quiet" id="load-sample" disabled>Load sample</button>
+      </div>
+      <div class="input-grid">
+        <div class="input-card">
+          <label for="list-a">List A</label>
+          <textarea id="list-a" rows="8" aria-describedby="input-hint" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="INV-00127&#10;INV-00128&#10;INV-00129"></textarea>
+        </div>
+        <div class="input-card">
+          <label for="list-b">List B</label>
+          <textarea id="list-b" rows="8" aria-describedby="input-hint" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="INV-00128&#10;INV-00130&#10;INV-00131"></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <label class="case-option"><input id="ignore-case" type="checkbox"> Ignore letter case</label>
+        <div class="form-buttons">
+          <button type="button" class="button button-secondary" id="clear-results" disabled>Clear results</button>
+          <button type="submit" class="button button-primary" id="compare" disabled>Compare lists</button>
+        </div>
+      </div>
+      <p id="status" class="status" role="status" aria-atomic="true"></p>
+    </form>
+
+    <section id="results" aria-labelledby="results-heading" hidden>
+      <div class="section-heading">
+        <h2 id="results-heading" tabindex="-1">Comparison results</h2>
+        <p id="results-mode"></p>
+      </div>
+      <div class="result-grid">
+        <section class="result-card" id="left-only" aria-labelledby="left-only-heading">
+          <div class="result-header">
+            <h3 id="left-only-heading">Only in List A</h3>
+            <p class="result-count" data-count></p>
+          </div>
+          <p class="empty-result" data-empty>No IDs appear only in List A.</p>
+          <table aria-labelledby="left-only-heading">
+            <thead><tr><th scope="col">ID</th><th scope="col" class="numeric">Occurrences</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
+        <section class="result-card" id="right-only" aria-labelledby="right-only-heading">
+          <div class="result-header">
+            <h3 id="right-only-heading">Only in List B</h3>
+            <p class="result-count" data-count></p>
+          </div>
+          <p class="empty-result" data-empty>No IDs appear only in List B.</p>
+          <table aria-labelledby="right-only-heading">
+            <thead><tr><th scope="col">ID</th><th scope="col" class="numeric">Occurrences</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
+        <section class="result-card result-card-wide" id="common" aria-labelledby="common-heading">
+          <div class="result-header">
+            <h3 id="common-heading">In both lists</h3>
+            <p class="result-count" data-count></p>
+          </div>
+          <p class="empty-result" data-empty>No IDs appear in both lists.</p>
+          <table aria-labelledby="common-heading">
+            <colgroup><col class="shared-id"><col><col class="shared-id"><col></colgroup>
+            <thead>
+              <tr><th scope="col">List A ID</th><th scope="col" class="numeric">A count</th><th scope="col">List B ID</th><th scope="col" class="numeric">B count</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </section>
+        <section class="result-card" id="left-duplicates" aria-labelledby="left-duplicates-heading">
+          <div class="result-header">
+            <h3 id="left-duplicates-heading">Duplicates in List A</h3>
+            <p class="result-count" data-count></p>
+          </div>
+          <p class="list-stats" data-stats></p>
+          <p class="empty-result" data-empty>Each ID occurs at most once in List A.</p>
+          <table aria-labelledby="left-duplicates-heading">
+            <thead><tr><th scope="col">ID</th><th scope="col" class="numeric">Occurrences</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
+        <section class="result-card" id="right-duplicates" aria-labelledby="right-duplicates-heading">
+          <div class="result-header">
+            <h3 id="right-duplicates-heading">Duplicates in List B</h3>
+            <p class="result-count" data-count></p>
+          </div>
+          <p class="list-stats" data-stats></p>
+          <p class="empty-result" data-empty>Each ID occurs at most once in List B.</p>
+          <table aria-labelledby="right-duplicates-heading">
+            <thead><tr><th scope="col">ID</th><th scope="col" class="numeric">Occurrences</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
+      </div>
+    </section>
+
+    <div class="guide">
+      <section id="matching" aria-labelledby="matching-heading">
+        <h2 id="matching-heading">How matching works</h2>
+        <ul>
+          <li>Each line is one ID. The tool accepts LF, CRLF, and CR line endings, trims surrounding whitespace, and skips blank lines.</li>
+          <li>IDs are text. Leading zeros, spaces inside an ID, and punctuation matter. <code>0012</code> and <code>12</code> are different IDs.</li>
+          <li>Matching is case-sensitive by default. <strong>Ignore letter case</strong> uses JavaScript’s <code>toLowerCase()</code> without locale-specific rules, full case folding, or Unicode normalization.</li>
+          <li>Results use each list’s first trimmed spelling. Rows follow first appearance in that list, with shared rows in List A order. An ID entered three times has three occurrences and two extra occurrences.</li>
+        </ul>
+      </section>
+      <div class="guide-aside">
+        <section aria-labelledby="limits-heading">
+          <h2 id="limits-heading">What this checks</h2>
+          <p>The tool compares IDs only. It does not compare amounts or other record fields, or prove that the records are correct.</p>
+        </section>
+        <section aria-labelledby="privacy-heading">
+          <h2 id="privacy-heading">Your data stays local</h2>
+          <p>The page processes your lists in this tab without network requests, telemetry, or browser storage.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
