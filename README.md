@@ -30,6 +30,8 @@ The tool does not compare invoice amounts, quantities, dates, or other fields. A
 
 ## Contributing and testing
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the privacy requirements, and how to report bugs using synthetic data.
+
 Keep the app runnable by opening `index.html` and preserve the offline behavior. [reconcile.js](reconcile.js) contains the matching logic, [app.js](app.js) handles the interface, and [styles.css](styles.css) controls the layout. If you change matching behavior, update these instructions and add a regression test.
 
 From the project folder, use an installed Node.js version with the built-in test runner. No packages are needed.
@@ -38,13 +40,20 @@ From the project folder, use an installed Node.js version with the built-in test
 node --test test/reconcile.test.js
 ```
 
-The automated tests exercise the matching logic. To check the interface in a browser:
+### Verification
+
+- All nine automated tests passed on Node.js v24.24.0. They cover matching rules, duplicate counts, empty inputs, markup-like IDs as data, and loading the matching engine as a classic script in Node.
+- A manual check of the local page in Chrome with synthetic IDs confirmed case-sensitive and case-insensitive results, duplicate counts, and literal rendering of pasted markup.
+- Automated browser checks, keyboard navigation, narrow layouts, and screen-reader behavior remain unverified. Headless Chrome failed to start during the automated browser attempt.
+
+### Manual browser checklist
 
 - Open `index.html` with the browser offline. Use **Load sample**, compare, and check the exclusive, shared, and duplicate groups. Confirm in the browser's Network panel that the page only loads local project files.
 - Put `0012`, `0012`, and `Ref-7` on separate lines in List A. Put `12` and `ref-7` on separate lines in List B. With case-sensitive matching, the shared group is empty. With **Ignore letter case** selected, `Ref-7` and `ref-7` are shared, and `0012` still has two occurrences in List A.
 - Compare with one empty list, then try with both lists empty. Check that the first comparison shows the populated side's IDs and the second prompts for an ID.
 - Paste `<em>REF</em>` as an ID and check that the result displays the angle brackets and text literally.
 - Navigate with Tab and use the keyboard to compare and clear the results. Check that controls have visible focus and understandable labels, and that clearing the results leaves the inputs available to compare again. Narrow the viewport and check that the fields and results stay readable.
+- With a screen reader, check that the input labels, results heading, table headers, and status messages are announced.
 
 ## License
 
